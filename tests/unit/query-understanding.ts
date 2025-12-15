@@ -1,4 +1,4 @@
-import { extractQuerySlots, generateClarificationQuestions, slotsToFilters } from './query-understanding';
+import { extractQuerySlots, generateClarificationQuestions, slotsToFilters } from '../../src/services/query';
 
 async function testQueryUnderstanding() {
 	const testQueries = [
@@ -35,7 +35,7 @@ async function testQueryUnderstanding() {
 			const clarifications = generateClarificationQuestions(slots);
 			if (clarifications.length > 0) {
 				console.log('\n❓ Clarification Questions:');
-				clarifications.forEach((q, i) => console.log(`   ${i + 1}. ${q}`));
+				clarifications.forEach((q: string, i: number) => console.log(`   ${i + 1}. ${q}`));
 			}
 
 			const filters = slotsToFilters(slots);

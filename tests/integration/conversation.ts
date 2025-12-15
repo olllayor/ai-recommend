@@ -1,7 +1,6 @@
-import { extractQuerySlots } from './query-understanding';
-import { hybridSearch, applyBusinessBoosts } from './hybrid-search';
-import { rerankResults } from './reranker';
-import { generateSmartClarifications, shouldAskClarification, formatClarificationUI } from './clarification';
+import { extractQuerySlots } from '../../src/services/query';
+import { hybridSearch, applyBusinessBoosts } from '../../src/services/search';
+import { rerankResults, generateSmartClarifications, shouldAskClarification, formatClarificationUI } from '../../src/services/ranking';
 
 /**
  * Complete conversation flow with clarification
@@ -69,7 +68,7 @@ async function conversationalSearchDemo() {
 				console.log(formatClarificationUI(questions));
 
 				console.log('\n📋 Meanwhile, here are some initial suggestions:');
-				results.slice(0, 3).forEach((r: any, idx: any) => {
+				results.slice(0, 3).forEach((r: any, idx: number) => {
 					console.log(
 						`   ${idx + 1}. ${r.metadata.name} - ${r.metadata.price.toLocaleString()} UZS (${r.metadata.categories})`,
 					);

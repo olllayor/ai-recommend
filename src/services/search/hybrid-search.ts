@@ -1,39 +1,10 @@
-import { ChromaClient } from 'chromadb';
-import { OpenAIEmbeddingFunction } from '@chroma-core/openai';
-import { type QuerySlots } from './query-understanding';
+import { getChromaClient, getEmbedder } from '../../clients';
+import type { QuerySlots } from '../../types/query';
+import type { SearchResult, ProductMetadata } from '../../types/search';
 import * as fs from 'fs';
 
-// Initialize ChromaDB Client
-const client = new ChromaClient();
-const embedder = new OpenAIEmbeddingFunction({
-	modelName: 'text-embedding-3-small',
-});
-
-export interface ProductMetadata {
-	name: string;
-	price: number;
-	rating: number;
-	popularity: number;
-	categories: string;
-	tags: string;
-	sold: number;
-	views: number;
-	type: string;
-	status: string;
-	slug: string;
-	isDiscount: boolean;
-	discountCost: number;
-	preparationTime: number;
-	createdAt: string;
-}
-
-export interface SearchResult {
-	id: string;
-	document: string;
-	metadata: ProductMetadata;
-	score: number; // Combined score from vector + keyword + filters
-	matchType: 'vector' | 'keyword' | 'hybrid';
-}
+const client = getChromaClient();
+const embedder = getEmbedder();
 
 /**
  * BM25 keyword scoring (simplified version)

@@ -1,5 +1,5 @@
-import { extractQuerySlots } from './query-understanding';
-import { hybridSearch, applyBusinessBoosts } from './hybrid-search';
+import { extractQuerySlots } from '../../src/services/query';
+import { hybridSearch, applyBusinessBoosts } from '../../src/services/search';
 
 async function testHybridSearch() {
 	const testCases = [
@@ -51,7 +51,7 @@ async function testHybridSearch() {
 			// Step 3: Apply business boosts
 			console.log('\n📈 Step 3: Applying business logic boosts...');
 			results = applyBusinessBoosts(results, slots);
-			results.sort((a, b) => b.score - a.score);
+			results.sort((a: any, b: any) => b.score - a.score);
 
 			// Show top 5
 			console.log('\n🏆 Top 5 Results:');

@@ -1,6 +1,6 @@
-import { extractQuerySlots } from './query-understanding';
-import { hybridSearch, applyBusinessBoosts } from './hybrid-search';
-import { rerankResults } from './reranker';
+import { extractQuerySlots } from '../../src/services/query';
+import { hybridSearch, applyBusinessBoosts } from '../../src/services/search';
+import { rerankResults } from '../../src/services/ranking';
 
 async function testReranking() {
 	const testQuery = "yangi yil sovg'asi qizim uchun, budget 200k";
@@ -29,11 +29,11 @@ async function testReranking() {
 		// Step 3: Business boosts
 		console.log('\n📈 Step 3: Business Boosts...');
 		results = applyBusinessBoosts(results, slots);
-		results.sort((a, b) => b.score - a.score);
+		results.sort((a: any, b: any) => b.score - a.score);
 
 		// Show top 10 before reranking
 		console.log('\n📋 Top 10 BEFORE Reranking:');
-		results.slice(0, 10).forEach((r, i) => {
+		results.slice(0, 10).forEach((r: any, i: number) => {
 			console.log(
 				`   ${i + 1}. ${r.metadata.name} | ${r.metadata.price.toLocaleString()} | ${
 					r.metadata.categories
@@ -50,7 +50,7 @@ async function testReranking() {
 		});
 
 		console.log('\n🏆 Top 10 AFTER Heuristic Rerank + Diversify:');
-		heuristicResults.forEach((r, i) => {
+		heuristicResults.forEach((r: any, i: number) => {
 			console.log(
 				`   ${i + 1}. ${r.metadata.name} | ${r.metadata.price.toLocaleString()} UZS | ${r.metadata.categories}`,
 			);

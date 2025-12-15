@@ -1,16 +1,10 @@
-import { ChromaClient } from 'chromadb';
-import { OpenAIEmbeddingFunction } from '@chroma-core/openai';
+import { getChromaClient, getEmbedder } from '../../clients';
 import * as fs from 'fs';
 
-// Initialize ChromaDB Client
-const client = new ChromaClient();
+const client = getChromaClient();
+const embedder = getEmbedder();
 
-// Initialize OpenAI Embedding Function
-const embedder = new OpenAIEmbeddingFunction({
-	modelName: 'text-embedding-3-small',
-});
-
-async function main() {
+export async function indexProducts() {
 	try {
 		console.log('Connecting to ChromaDB...');
 
@@ -56,5 +50,3 @@ async function main() {
 		console.error('Error during indexing:', error);
 	}
 }
-
-main();

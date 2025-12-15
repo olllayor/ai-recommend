@@ -1,32 +1,17 @@
-import OpenAI from 'openai';
+import { getOpenAIClient } from '../../clients';
 import * as dotenv from 'dotenv';
-import { type QuerySlots } from './query-understanding';
-import { type SearchResult } from './hybrid-search';
+import type { QuerySlots } from '../../types/query';
+import type { SearchResult, ClarificationQuestion } from '../../types';
 
 dotenv.config();
 
-const openai = new OpenAI({
-	apiKey: process.env.OPENAI_API_KEY,
-});
+const openai = getOpenAIClient();
 
-export interface ClarificationQuestion {
-	question: string;
-	field: string; // Which slot it helps clarify
-	options?: string[]; // Suggested options if applicable
-	priority: 'high' | 'medium' | 'low';
-	reason: string; // Why this question matters
-}
-
-/**
- * Generate smart clarification questions using LLM
- * Considers context and search results to ask the most helpful questions
- */
 export async function generateSmartClarifications(
 	query: string,
 	slots: QuerySlots,
 	searchResults?: SearchResult[],
 ): Promise<ClarificationQuestion[]> {
-	// Build context about what we know and don't know
 	const knownContext: string[] = [];
 	const unknownContext: string[] = [];
 
@@ -49,7 +34,6 @@ export async function generateSmartClarifications(
 	if (slots.style) knownContext.push(`Style: ${slots.style}`);
 	if (slots.colors && slots.colors.length) knownContext.push(`Colors: ${slots.colors.join(', ')}`);
 
-	// Add results diversity info if available
 	let resultsContext = '';
 	if (searchResults && searchResults.length > 0) {
 		const categories = [...new Set(searchResults.slice(0, 5).map((r) => r.metadata.categories))];
@@ -62,32 +46,32 @@ export async function generateSmartClarifications(
 
 	const prompt = `You are a helpful shopping assistant for a gift and flower shop. The user searched for: "${query}"
 
-What we KNOW about their needs:
-${knownContext.length > 0 ? knownContext.join('\n') : 'Very little - vague query'}
+                    What we KNOW about their needs:
+                    ${knownContext.length > 0 ? knownContext.join('\n') : 'Very little - vague query'}
 
-What we DON'T know:
-${unknownContext.join(', ')}
-${resultsContext}
+                    What we DON'T know:
+                    ${unknownContext.join(', ')}
+                    ${resultsContext}
 
-Generate 2-3 clarification questions that would most help narrow down the perfect product. 
-Questions should be:
-- Natural and conversational
-- Prioritize what matters most (budget > occasion > style)
-- Offer specific options when helpful
-- Be in the same language as the query (English/Russian/Uzbek)
+                    Generate 2-3 clarification questions that would most help narrow down the perfect product. 
+                    Questions should be:
+                    - Natural and conversational
+                    - Prioritize what matters most (budget > occasion > style)
+                    - Offer specific options when helpful
+                    - Be in the same language as the query (English/Russian/Uzbek)
 
-Return JSON format:
-{
-  "questions": [
-    {
-      "question": "What's your budget for this gift?",
-      "field": "budget",
-      "options": ["Under 100k", "100-200k", "200-500k", "500k+"],
-      "priority": "high",
-      "reason": "Large price variance in results"
-    }
-  ]
-}`;
+                    Return JSON format:
+                    {
+                      "questions": [
+                        {
+                          "question": "What's your budget for this gift?",
+                          "field": "budget",
+                          "options": ["Under 100k", "100-200k", "200-500k", "500k+"],
+                          "priority": "high",
+                          "reason": "Large price variance in results"
+                        }
+                      ]
+                    }`;
 
 	try {
 		const completion: any = await openai.chat.completions.create({
@@ -150,11 +134,7 @@ function generateFallbackQuestions(slots: QuerySlots): ClarificationQuestion[] {
 	return questions.slice(0, 2);
 }
 
-/**
- * Analyze if current results are good enough or need clarification
- */
 export function shouldAskClarification(slots: QuerySlots, results: SearchResult[], threshold: number = 0.5): boolean {
-	// Don't ask if we have strong results
 	if (results.length > 0 && (results[0]?.score ?? 0) > 0.7) {
 		return false;
 	}
@@ -172,9 +152,6 @@ export function shouldAskClarification(slots: QuerySlots, results: SearchResult[
 	return vagueCriteria || tooSimilar || (results[0]?.score ?? 0) < threshold;
 }
 
-/**
- * Format clarification questions for display
- */
 export function formatClarificationUI(questions: ClarificationQuestion[]): string {
 	let output = '\n💬 To help you find the perfect gift, could you tell me:\n';
 

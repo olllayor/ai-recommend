@@ -1,13 +1,11 @@
-import OpenAI from 'openai';
+import { getOpenAIClient } from '../../clients';
 import * as dotenv from 'dotenv';
-import { type QuerySlots } from './query-understanding';
-import { type SearchResult } from './hybrid-search';
+import type { QuerySlots } from '../../types/query';
+import type { SearchResult } from '../../types/search';
 
 dotenv.config();
 
-const openai = new OpenAI({
-	apiKey: process.env.OPENAI_API_KEY,
-});
+const openai = getOpenAIClient();
 
 /**
  * LLM-based reranking: Evaluates how well products match user intent
@@ -146,7 +144,7 @@ export function heuristicRerank(
 			}
 
 			// Budget appropriateness (prefer middle of range)
-			if (slots.budgetMin !== null && slots.budgetMax !== null) {
+			if (slots.budgetMin !== undefined && slots.budgetMin !== null && slots.budgetMax !== undefined && slots.budgetMax !== null) {
 				const midBudget = (slots.budgetMin + slots.budgetMax) / 2;
 				const priceDiff = Math.abs(result.metadata.price - midBudget);
 				const budgetRange = slots.budgetMax - slots.budgetMin;

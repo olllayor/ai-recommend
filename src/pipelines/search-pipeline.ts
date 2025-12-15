@@ -1,6 +1,6 @@
-import { extractQuerySlots } from './query-understanding';
-import { hybridSearch, applyBusinessBoosts } from './hybrid-search';
-import { rerankResults } from './reranker';
+import { extractQuerySlots } from '../services/query';
+import { hybridSearch, applyBusinessBoosts } from '../services/search';
+import { rerankResults } from '../services/ranking';
 
 /**
  * Complete search pipeline combining all components

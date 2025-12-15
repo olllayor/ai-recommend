@@ -1,47 +1,11 @@
-import OpenAI from 'openai';
+import { getOpenAIClient } from '../../clients';
 import * as dotenv from 'dotenv';
+import type { QuerySlots } from '../../types/query';
 
 dotenv.config();
 
-const openai = new OpenAI({
-	apiKey: process.env.OPENAI_API_KEY,
-});
+const openai = getOpenAIClient();
 
-// Structured output schema for slot extraction
-export interface QuerySlots {
-	// Core intent
-	intent: 'search' | 'buy' | 'compare' | 'recommend' | 'info' | 'other';
-
-	// Shopping context
-	occasion?: string; // e.g., "new year", "birthday", "anniversary", "valentine's day", "graduation"
-	recipient?: string; // e.g., "niece", "mom", "girlfriend", "colleague", "myself"
-	recipientAge?: string; // e.g., "child", "teen", "adult", "elderly"
-	relationship?: string; // e.g., "family", "romantic", "friend", "professional"
-
-	// Product preferences
-	categories?: string[]; // e.g., ["bouquet", "gift box", "toys"]
-	hashtags?: string[]; // e.g., ["romantic", "cute", "premium", "luxury"]
-	colors?: string[]; // e.g., ["pink", "red", "white"]
-	style?: string; // e.g., "elegant", "cute", "modern", "classic"
-
-	// Constraints
-	budgetMin?: number;
-	budgetMax?: number;
-	deliveryDate?: string; // ISO date or "today", "tomorrow"
-	deliveryTime?: string; // e.g., "morning", "evening", "9am-12pm"
-	urgent?: boolean; // same-day delivery needed
-
-	// Semantic query (cleaned, expanded)
-	semanticQuery: string;
-
-	// Clarification needed
-	needsClarification?: string[]; // fields that need follow-up questions
-}
-
-/**
- * Extract structured slots from a user query
- * Uses OpenAI structured output for reliable JSON parsing
- */
 export async function extractQuerySlots(userQuery: string): Promise<QuerySlots> {
 	const completion: any = await openai.chat.completions.create({
 		model: 'gpt-4.1-nano-2025-04-14',
@@ -49,18 +13,18 @@ export async function extractQuerySlots(userQuery: string): Promise<QuerySlots> 
 			{
 				role: 'system',
 				content: `You are a slot extraction assistant for an e-commerce flower and gift shop.
-Extract structured information from user queries.
+                  Extract structured information from user queries.
 
-Languages: English, Russian, Uzbek
-Shop offers: flowers, bouquets, gift boxes, balloons, toys, chocolates, greeting cards
+                  Languages: English, Russian, Uzbek
+                  Shop offers: flowers, bouquets, gift boxes, balloons, toys, chocolates, greeting cards
 
-Rules:
-- Infer intent, occasion, recipient, and preferences when clear
-- Extract budget ranges from phrases like "around 100k", "under 50", "200-300 thousand"
-- Detect urgency from "today", "now", "urgent", "срочно", "bugun"
-- Mark fields as needing clarification only if they significantly impact results
-- Generate a clean semantic query (3-10 words) combining key concepts
-- Use English for categories/hashtags/colors even if input is Russian/Uzbek`,
+                  Rules:
+                  - Infer intent, occasion, recipient, and preferences when clear
+                  - Extract budget ranges from phrases like "around 100k", "under 50", "200-300 thousand"
+                  - Detect urgency from "today", "now", "urgent", "срочно", "bugun"
+                  - Mark fields as needing clarification only if they significantly impact results
+                  - Generate a clean semantic query (3-10 words) combining key concepts
+                  - Use English for categories/hashtags/colors even if input is Russian/Uzbek`,
 			},
 			{
 				role: 'user',
@@ -139,9 +103,6 @@ Rules:
 	return JSON.parse(content) as QuerySlots;
 }
 
-/**
- * Generate follow-up questions based on what needs clarification
- */
 export function generateClarificationQuestions(slots: QuerySlots): string[] {
 	const questions: string[] = [];
 
