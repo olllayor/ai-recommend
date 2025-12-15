@@ -144,7 +144,12 @@ export function heuristicRerank(
 			}
 
 			// Budget appropriateness (prefer middle of range)
-			if (slots.budgetMin !== undefined && slots.budgetMin !== null && slots.budgetMax !== undefined && slots.budgetMax !== null) {
+			if (
+				slots.budgetMin !== undefined &&
+				slots.budgetMin !== null &&
+				slots.budgetMax !== undefined &&
+				slots.budgetMax !== null
+			) {
 				const midBudget = (slots.budgetMin + slots.budgetMax) / 2;
 				const priceDiff = Math.abs(result.metadata.price - midBudget);
 				const budgetRange = slots.budgetMax - slots.budgetMin;
