@@ -99,9 +99,6 @@ function prepareProductText(
 	if (product.type) {
 		embeddingText += `Type: ${product.type}\n`;
 	}
-	if (product.status) {
-		embeddingText += `Status: ${product.status}\n`;
-	}
 	if (product.isDiscount) {
 		embeddingText += `Discount: Available (Price: ${product.discountCost})\n`;
 	}
@@ -114,7 +111,9 @@ function prepareProductText(
 
 		if (productCategories.length > 0) {
 			categoryNames = productCategories.map((c) => c.nameEn).join(', ');
-			const catString = productCategories.map((c) => `${c.nameEn} / ${c.nameRu} / ${c.nameUz}`).join(', ');
+			const catString = productCategories
+				.map((c) => `[en] ${c.nameEn} | [ru] ${c.nameRu} | [uz] ${c.nameUz}`)
+				.join(', ');
 			embeddingText += `Categories: ${catString}\n`;
 		}
 	}
@@ -125,7 +124,7 @@ function prepareProductText(
 
 		if (productHashtags.length > 0) {
 			tagNames = productHashtags.map((t) => t.nameEn).join(', ');
-			const tagString = productHashtags.map((t) => `${t.nameEn} / ${t.nameRu} / ${t.nameUz}`).join(', ');
+			const tagString = productHashtags.map((t) => `[en] ${t.nameEn} | [ru] ${t.nameRu} | [uz] ${t.nameUz}`).join(', ');
 			embeddingText += `Tags: ${tagString}\n`;
 		}
 	}

@@ -41,7 +41,7 @@ async function testEnhancedSearch() {
 		});
 
 		// The query that failed previously
-		const rawQuery = 'arzon, chiroyli onam uchun gullar';
+		const rawQuery = "yangi yil sovg'asi qizim uchun";
 
 		console.log('🔴 1. Raw Search');
 		console.log(`Query: "${rawQuery}"`);
