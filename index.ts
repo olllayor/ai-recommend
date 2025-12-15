@@ -61,7 +61,9 @@ function prepareProductForEmbedding(
 			.filter(Boolean) as Category[];
 
 		if (productCategories.length > 0) {
-			const catNames = productCategories.map((c) => `${c.nameEn} / ${c.nameRu} / ${c.nameUz}`).join(', ');
+			const catNames = productCategories
+				.map((c) => `[en] ${c.nameEn} | [ru] ${c.nameRu} | [uz] ${c.nameUz}`)
+				.join(', ');
 			embeddingText += `Categories: ${catNames}\n`;
 		}
 	}
@@ -71,7 +73,7 @@ function prepareProductForEmbedding(
 		const productHashtags = product.hashtag.map((id) => hashtags.get(id.toString())).filter(Boolean) as Hashtag[];
 
 		if (productHashtags.length > 0) {
-			const tagNames = productHashtags.map((t) => `${t.nameEn} / ${t.nameRu} / ${t.nameUz}`).join(', ');
+			const tagNames = productHashtags.map((t) => `[en] ${t.nameEn} | [ru] ${t.nameRu} | [uz] ${t.nameUz}`).join(', ');
 			embeddingText += `Tags: ${tagNames}\n`;
 		}
 	}
