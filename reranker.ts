@@ -1,7 +1,7 @@
 import OpenAI from 'openai';
 import * as dotenv from 'dotenv';
-import { QuerySlots } from './query-understanding';
-import { SearchResult, ProductMetadata } from './hybrid-search';
+import { type QuerySlots } from './query-understanding';
+import { type SearchResult } from './hybrid-search';
 
 dotenv.config();
 

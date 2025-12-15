@@ -47,11 +47,11 @@ async function conversationalSearchDemo() {
 
 			// Step 2: Search
 			console.log('\n🔍 Searching products...');
-			let results = await hybridSearch(conv.userMessage, slots, {
+			let results: any = await hybridSearch(conv.userMessage, slots, {
 				nResults: 20,
 			});
 			results = applyBusinessBoosts(results, slots);
-			results.sort((a, b) => b.score - a.score);
+			results.sort((a: any, b: any) => b.score - a.score);
 
 			// Step 3: Check if clarification needed
 			console.log('\n🤔 Checking if clarification needed...');
@@ -69,7 +69,7 @@ async function conversationalSearchDemo() {
 				console.log(formatClarificationUI(questions));
 
 				console.log('\n📋 Meanwhile, here are some initial suggestions:');
-				results.slice(0, 3).forEach((r, idx) => {
+				results.slice(0, 3).forEach((r: any, idx: any) => {
 					console.log(
 						`   ${idx + 1}. ${r.metadata.name} - ${r.metadata.price.toLocaleString()} UZS (${r.metadata.categories})`,
 					);
@@ -107,11 +107,11 @@ async function conversationalSearchDemo() {
 		console.log(`   Occasion: ${slots.occasion}`);
 		console.log(`   Budget: ${slots.budgetMin || 0} - ${slots.budgetMax || '∞'}`);
 
-		let results = await hybridSearch('colleague birthday gift, budget 200k', slots, {
+		let results: any = await hybridSearch('colleague birthday gift, budget 200k', slots, {
 			nResults: 20,
 		});
 		results = applyBusinessBoosts(results, slots);
-		results.sort((a, b) => b.score - a.score);
+		results.sort((a: any, b: any) => b.score - a.score);
 
 		const needsClarification = shouldAskClarification(slots, results, 0.5);
 		console.log(`\n✅ Clarification needed: ${needsClarification ? 'YES' : 'NO'}`);

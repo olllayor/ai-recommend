@@ -1,6 +1,6 @@
-import { ChromaClient, Collection } from 'chromadb';
+import { ChromaClient } from 'chromadb';
 import { OpenAIEmbeddingFunction } from '@chroma-core/openai';
-import { QuerySlots } from './query-understanding';
+import { type QuerySlots } from './query-understanding';
 import * as fs from 'fs';
 
 // Initialize ChromaDB Client
@@ -133,12 +133,12 @@ export async function hybridSearch(
 	}
 
 	// Combine all conditions with $and if multiple filters
-	const whereClause = conditions.length === 1 ? conditions[0] : { $and: conditions };
+	const whereClause: any = conditions.length === 1 ? conditions[0] : { $and: conditions };
 
 	console.log('🔍 Chroma where clause:', JSON.stringify(whereClause, null, 2));
 
 	// 1. Vector search with filters
-	const vectorResults = await collection.query({
+	const vectorResults: any = await collection.query({
 		queryTexts: [slots.semanticQuery],
 		nResults: nResults * 2, // Get extra to account for filtering
 		where: applyFilters ? whereClause : undefined,

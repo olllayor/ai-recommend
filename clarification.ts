@@ -1,7 +1,7 @@
 import OpenAI from 'openai';
 import * as dotenv from 'dotenv';
-import { QuerySlots } from './query-understanding';
-import { SearchResult } from './hybrid-search';
+import { type QuerySlots } from './query-understanding';
+import { type SearchResult } from './hybrid-search';
 
 dotenv.config();
 
@@ -155,7 +155,7 @@ function generateFallbackQuestions(slots: QuerySlots): ClarificationQuestion[] {
  */
 export function shouldAskClarification(slots: QuerySlots, results: SearchResult[], threshold: number = 0.5): boolean {
 	// Don't ask if we have strong results
-	if (results.length > 0 && results[0].score > 0.7) {
+	if (results.length > 0 && (results[0]?.score ?? 0) > 0.7) {
 		return false;
 	}
 
@@ -169,7 +169,7 @@ export function shouldAskClarification(slots: QuerySlots, results: SearchResult[
 	const scoreVariance = topScores.length > 1 ? Math.max(...topScores) - Math.min(...topScores) : 0;
 	const tooSimilar = scoreVariance < 0.05;
 
-	return vagueCriteria || tooSimilar || results[0]?.score < threshold;
+	return vagueCriteria || tooSimilar || (results[0]?.score ?? 0) < threshold;
 }
 
 /**

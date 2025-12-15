@@ -43,7 +43,7 @@ export interface QuerySlots {
  * Uses OpenAI structured output for reliable JSON parsing
  */
 export async function extractQuerySlots(userQuery: string): Promise<QuerySlots> {
-	const completion = await openai.chat.completions.create({
+	const completion: any = await openai.chat.completions.create({
 		model: 'gpt-4.1-nano-2025-04-14',
 		messages: [
 			{
