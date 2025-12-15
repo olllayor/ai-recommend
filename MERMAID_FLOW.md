@@ -1,262 +1,136 @@
-# AI E-Commerce Recommendation System - Complete Flow Diagram
+# AI E-Commerce Search System - Architecture Flow
 
-This document contains comprehensive Mermaid flow diagrams showing how the AI recommendation system works, including all steps and details.
+Complete architecture for the AI-powered product search system with query understanding, hybrid retrieval, and intelligent reranking.
 
-## 1. Complete End-to-End System Flow
+## System Architecture Flow
 
 ```mermaid
 flowchart TB
-    Start([User Enters Query]) --> QueryInput["User Query<br/>(English/Russian/Uzbek)"]
+    Start([User Query]) --> Input["User Input<br/>(Multilingual: en/ru/uz)"]
     
-    QueryInput --> QueryUnderstanding[Query Understanding]
+    Input --> Phase1
     
-    subgraph QueryUnderstanding[" Query Understanding Phase "]
+    subgraph Phase1["🧠 Query Understanding"]
         direction TB
-        Q1[Extract Query Slots<br/>via OpenAI GPT-4.1-mini]
-        Q2[Structured Output:<br/>- intent, occasion, recipient<br/>- categories, hashtags<br/>- budget range<br/>- urgency, delivery needs]
-        Q3[Generate Semantic Query<br/>Clean 3-10 word summary]
-        Q4[Calculate Confidence Scores]
-        Q5{Needs<br/>Clarification?}
-        Q6[Generate Follow-up Questions<br/>Max 2 questions]
+        P1A[LLM Slot Extraction<br/>GPT-4o-mini + JSON Schema]
+        P1B[Extract Structured Slots:<br/>• intent, occasion, recipient<br/>• categories, colors, style<br/>• budget min/max<br/>• urgent flag, delivery time]
+        P1C[Generate Semantic Query<br/>Cleaned search text]
+        P1D{Need<br/>Clarification?}
+        P1E[Smart Questions<br/>LLM-generated<br/>Language-aware<br/>Max 2 questions]
         
-        Q1 --> Q2
-        Q2 --> Q3
-        Q3 --> Q4
-        Q4 --> Q5
-        Q5 -->|Yes| Q6
-        Q5 -->|No| Q7[Proceed with Search]
-        Q6 --> Q7
+        P1A --> P1B
+        P1B --> P1C
+        P1C --> P1D
+        P1D -->|Yes - Missing critical info| P1E
+        P1D -->|No - Sufficient context| P1F[Continue]
+        P1E -->|User answers| P1B
     end
     
-    QueryUnderstanding --> HybridSearch
+    Phase1 --> Phase2
     
-    subgraph HybridSearch[" Hybrid Search Phase "]
+    subgraph Phase2["🔍 Hybrid Search + Filters"]
         direction TB
-        H1[Build ChromaDB Filters<br/>- Price range<br/>- Active status<br/>- Urgent delivery<br/>- Discount flag]
-        H2[Vector Search<br/>OpenAI text-embedding-3-small]
-        H3[Keyword Search<br/>BM25 Algorithm]
-        H4[Retrieve Top 30-60<br/>Candidates]
-        H5[Apply Metadata Filters]
-        H6[Combine Scores<br/>70% Vector + 30% Keyword]
+        P2A[Build ChromaDB Filters<br/>• status = ACTIVE<br/>• price range<br/>• preparationTime if urgent<br/>• isDiscount if needed]
+        P2B[Vector Search<br/>text-embedding-3-small<br/>Semantic similarity]
+        P2C[Keyword Search<br/>BM25 scoring<br/>Term frequency]
+        P2D[Retrieve 30-60 Candidates]
+        P2E[Hybrid Score<br/>70% Vector + 30% Keyword]
         
-        H1 --> H2
-        H1 --> H3
-        H2 --> H4
-        H3 --> H4
-        H4 --> H5
-        H5 --> H6
+        P2A --> P2B
+        P2A --> P2C
+        P2B --> P2D
+        P2C --> P2D
+        P2D --> P2E
     end
     
-    HybridSearch --> BusinessBoosts
+    Phase2 --> Phase3
     
-    subgraph BusinessBoosts[" Business Logic Boosts "]
+    subgraph Phase3["📈 Business Logic Boosts"]
         direction TB
-        B1[Popularity Boost<br/>+10-30% based on sold/views]
-        B2[Rating Boost<br/>+0-20% for high ratings]
-        B3[Discount Boost<br/>+10% if seeking deals]
-        B4[Freshness Boost<br/>+5% for products < 30 days]
-        B5[Category Match Boost<br/>+15% for category alignment]
-        B6[Tag Match Boost<br/>+15% for hashtag alignment]
-        B7[Recalculate Final Scores]
+        P3A[Popularity Boost<br/>+30% based on sold/views]
+        P3B[Rating Boost<br/>+20% for high ratings]
+        P3C[Discount Boost<br/>+10% if seeking deals]
+        P3D[Category/Tag Match<br/>+15% each]
+        P3E[Freshness<br/>+5% if recent]
         
-        B1 --> B7
-        B2 --> B7
-        B3 --> B7
-        B4 --> B7
-        B5 --> B7
-        B6 --> B7
+        P3A --> P3F[Combined Score]
+        P3B --> P3F
+        P3C --> P3F
+        P3D --> P3F
+        P3E --> P3F
     end
     
-    BusinessBoosts --> Reranking
+    Phase3 --> Phase4
     
-    subgraph Reranking[" Reranking Phase "]
+    subgraph Phase4["🎯 Reranking + Diversification"]
         direction TB
-        R1{Use LLM<br/>Reranking?}
-        R2[LLM Rerank<br/>GPT-4o-mini evaluates<br/>top 20 products]
-        R3[Heuristic Rerank<br/>Fast rule-based scoring]
-        R4[Blend Scores<br/>60% LLM + 40% Hybrid]
-        R5[Diversify Results<br/>- Max 2 per category<br/>- Max 3 per price band]
-        R6[Select Top K<br/>Default: 5 products]
+        P4A{Use LLM<br/>Rerank?}
+        P4B[LLM Reranking<br/>GPT-4o-mini evaluates<br/>intent match]
+        P4C[Heuristic Reranking<br/>Fast rule-based<br/>scoring]
+        P4D[Diversify Results<br/>Max 2 per category<br/>Max 3 per price band]
+        P4E[Final Top-K Selection<br/>Default: 5 products]
         
-        R1 -->|Yes| R2
-        R1 -->|No| R3
-        R2 --> R4
-        R3 --> R5
-        R4 --> R5
-        R5 --> R6
+        P4A -->|Yes - High quality| P4B
+        P4A -->|No - Low latency| P4C
+        P4B --> P4D
+        P4C --> P4D
+        P4D --> P4E
     end
     
-    Reranking --> Results[Final Results<br/>with Scores & Metadata]
-    Results --> End([Return to User])
+    Phase4 --> Output[["📦 Final Results<br/>+ Slots<br/>+ Reasoning"]]
     
-    style QueryInput fill:#e1f5ff
-    style Results fill:#e7f9e7
-    style QueryUnderstanding fill:#fff4e6
-    style HybridSearch fill:#f3e5f5
-    style BusinessBoosts fill:#e8f5e9
-    style Reranking fill:#fce4ec
+    style Phase1 fill:#e1f5ff
+    style Phase2 fill:#fff3e0
+    style Phase3 fill:#f3e5f5
+    style Phase4 fill:#e8f5e9
+    style Output fill:#fff9c4
 ```
 
-## 2. Data Preparation & Indexing Pipeline
+---
+
+## Data Preparation Pipeline
 
 ```mermaid
 flowchart LR
-    subgraph MongoDB[" MongoDB Database "]
-        direction TB
-        M1[(Products Collection<br/>5,735 active products)]
-        M2[(Categories Collection<br/>Multi-language names)]
-        M3[(Hashtags Collection<br/>Multi-language tags)]
-    end
+    Mongo[(MongoDB<br/>Products + Categories + Tags)] --> Prepare[prepare.ts<br/>Fetch & Transform]
+    Prepare --> Dataset[product_dataset.json<br/>5,735 products]
+    Dataset --> Index[index-products.ts<br/>Batch insert]
+    Index --> Chroma[(ChromaDB<br/>Vector Index)]
     
-    subgraph Prepare[" prepare.ts "]
-        direction TB
-        P1[Connect to MongoDB]
-        P2[Fetch Products<br/>Filter: isDeleted=false<br/>status=ACTIVE]
-        P3[Fetch Categories & Hashtags]
-        P4[Build Lookup Maps]
-        P5[For Each Product:<br/>- Generate embedding text<br/>- Add multilingual names<br/>- Calculate popularity<br/>- Normalize scores]
-        P6[Save to product_dataset.json]
-        
-        P1 --> P2
-        P1 --> P3
-        P3 --> P4
-        P2 --> P5
-        P4 --> P5
-        P5 --> P6
-    end
-    
-    subgraph Dataset[" product_dataset.json "]
-        direction TB
-        D1[5,735 Products<br/>Size: ~13MB]
-        D2[Each Product:<br/>- id, document text<br/>- metadata object]
-        D1 --> D2
-    end
-    
-    subgraph Index[" index-products.ts "]
-        direction TB
-        I1[Initialize ChromaDB Client]
-        I2[Create/Get Collection<br/>'products_v2']
-        I3[Configure OpenAI Embedder<br/>text-embedding-3-small]
-        I4[Load product_dataset.json]
-        I5[Batch Insert<br/>100 products per batch]
-        I6[Generate Embeddings<br/>via OpenAI API]
-        I7[Store in ChromaDB]
-        
-        I1 --> I2
-        I2 --> I3
-        I3 --> I4
-        I4 --> I5
-        I5 --> I6
-        I6 --> I7
-    end
-    
-    subgraph ChromaDB[" ChromaDB Storage "]
-        direction TB
-        C1[chroma.sqlite3<br/>~500MB]
-        C2[Vector Index: HNSW]
-        C3[Metadata Filters Ready]
-        C1 --> C2
-        C2 --> C3
-    end
-    
-    MongoDB --> Prepare
-    Prepare --> Dataset
-    Dataset --> Index
-    Index --> ChromaDB
-    
-    style MongoDB fill:#e3f2fd
+    style Mongo fill:#e3f2fd
     style Prepare fill:#fff3e0
     style Dataset fill:#f1f8e9
     style Index fill:#fce4ec
-    style ChromaDB fill:#e8eaf6
+    style Chroma fill:#e8eaf6
 ```
 
-## 3. Query Understanding Deep Dive
+## Module Architecture
 
-```mermaid
-flowchart TD
-    Start([User Query Input]) --> Parse[Parse with GPT-4.1-mini]
-    
-    Parse --> Structured[Structured Output Extraction]
-    
-    subgraph Structured[" Structured Slot Extraction "]
-        direction TB
-        S1[Intent Detection<br/>search/buy/compare/recommend]
-        S2[Shopping Context<br/>- occasion<br/>- recipient<br/>- relationship]
-        S3[Product Preferences<br/>- categories<br/>- hashtags<br/>- colors<br/>- style]
-        S4[Constraints<br/>- budgetMin/Max<br/>- deliveryDate/Time<br/>- urgent flag]
-        S5[Semantic Query<br/>Clean 3-10 word summary]
-        
-        S1 --> Result
-        S2 --> Result
-        S3 --> Result
-        S4 --> Result
-        S5 --> Result[QuerySlots Object]
-    end
-    
-    Result --> Filters[Convert to ChromaDB Filters]
-    
-    subgraph Filters[" Filter Conversion "]
-        direction TB
-        F1[Budget → price range filter]
-        F2[Urgent → preparationTime ≤ 120 min]
-        F3[Discount keywords → isDiscount = true]
-        F4[Status → ACTIVE only]
-        F5[Combine with $and operator]
-        
-        F1 --> F5
-        F2 --> F5
-        F3 --> F5
-        F4 --> F5
-    end
-    
-    Filters --> Clarify{Needs Clarification?}
-    
-    Clarify -->|Yes| Questions[Generate 1-2 Questions<br/>- Budget?<br/>- Recipient age?<br/>- Delivery date?<br/>- Style preference?]
-    
-    Clarify -->|No| Ready[Ready for Search]
-    Questions --> Ready
-    
-    Ready --> End([Proceed to Search])
-    
-    style Start fill:#e1f5ff
-    style End fill:#e7f9e7
-    style Structured fill:#fff9c4
-    style Filters fill:#f3e5f5
-```
+### Core Modules
 
-## 4. Hybrid Search Algorithm
+| Module | Purpose | Key Functions |
+|--------|---------|---------------|
+| `query-understanding.ts` | Extract structured slots from natural language | `extractQuerySlots()`, `slotsToFilters()` |
+| `clarification.ts` | Generate smart follow-up questions | `generateClarificationQuestions()` |
+| `hybrid-search.ts` | Vector + keyword search with filters | `hybridSearch()`, `applyBusinessBoosts()` |
+| `reranker.ts` | LLM and heuristic reranking | `llmRerank()`, `heuristicRerank()`, `diversifyResults()` |
+| `complete-search.ts` | End-to-end search pipeline | `searchProducts()` |
 
-```mermaid
-flowchart TD
-    Start([Query + Slots]) --> Init[Initialize ChromaDB Client]
-    
-    Init --> BuildWhere[Build WHERE Clause]
-    
-    subgraph BuildWhere[" Build Filter Conditions "]
-        direction TB
-        W1[status = 'ACTIVE']
-        W2[price ≥ budgetMin<br/>if specified]
-        W3[price ≤ budgetMax<br/>if specified]
-        W4[preparationTime ≤ 120<br/>if urgent]
-        W5[isDiscount = true<br/>if seeking deals]
-        W6[Combine with $and]
-        
-        W1 --> W6
-        W2 --> W6
-        W3 --> W6
-        W4 --> W6
-        W5 --> W6
-    end
-    
-    BuildWhere --> VectorSearch
-    
-    subgraph VectorSearch[" Vector Search "]
-        direction TB
-        V1[Generate Query Embedding<br/>via OpenAI API]
-        V2[Search ChromaDB Collection<br/>with filters]
-        V3[Retrieve nResults × 2<br/>candidates]
-        V4[Calculate Cosine Similarity<br/>Distance → Score]
+### Data Preparation
+
+| Module | Purpose |
+|--------|---------|
+| `prepare.ts` | Fetch from MongoDB, prepare embeddings, save to JSON |
+| `index-products.ts` | Load JSON, batch insert to ChromaDB |
+
+### Test Files
+
+- `test-query-understanding.ts` - Test slot extraction
+- `test-hybrid-search.ts` - Test hybrid retrieval
+- `test-reranker.ts` - Compare reranking strategies
+- `test-conversation.ts` - Test clarification flow
+
+---
         
         V1 --> V2
         V2 --> V3

@@ -1,72 +1,123 @@
-# ai-ecommerce
+# AI E-Commerce Search System
 
-AI-powered e-commerce product recommendation system with intelligent search, hybrid ranking, and multilingual support.
+AI-powered e-commerce search with intelligent query understanding, hybrid retrieval, and advanced reranking for 5,735+ products across multiple languages.
 
-## 📊 System Architecture
+## 📊 System Overview
 
-For a comprehensive understanding of how this system works, see the **[Complete Mermaid Flow Diagrams](./MERMAID_FLOW.md)** which includes:
-- Complete end-to-end system flow
-- Data preparation & indexing pipeline
-- Query understanding deep dive
-- Hybrid search algorithm
-- Business logic boosting system
-- Reranking & diversification
-- Performance & latency breakdown
-- And more...
+**[→ See Complete Architecture Flow Diagrams](./MERMAID_FLOW.md)**
+
+```
+User Query → Query Understanding → Hybrid Search → Business Boosts → Reranking → Results
+   (en/ru/uz)      (LLM slots)      (vector+BM25)    (popularity)    (LLM/rules)   (top 5)
+```
 
 ## 🚀 Quick Start
 
-To install dependencies:
-
+### 1. Install Dependencies
 ```bash
 bun install
 ```
 
-### Data Preparation
+### 2. Setup Environment
+Create `.env` file:
+```env
+OPENAI_API_KEY=your_openai_api_key
+```
+
+### 3. Prepare Data (One-time)
 ```bash
-# Prepare product data from MongoDB
+# Extract from MongoDB and prepare embeddings
 bun run prepare.ts
 
-# Index products into ChromaDB
+# Index into ChromaDB
 bun run index-products.ts
 ```
 
-### Running the Search
+### 4. Run Search
 ```bash
-# Run the complete search pipeline
+# Complete search pipeline demo
 bun run complete-search.ts
+
+# Test conversation flow with clarification
+bun run test-conversation.ts
 ```
 
-### Running Tests
+## 📁 Core Modules
+
+| File | Purpose |
+|------|---------|
+| `query-understanding.ts` | Extract structured slots from natural language queries |
+| `clarification.ts` | Generate smart follow-up questions for ambiguous queries |
+| `hybrid-search.ts` | Vector + keyword search with metadata filtering |
+| `reranker.ts` | LLM and heuristic reranking with diversification |
+| `complete-search.ts` | End-to-end search pipeline |
+
+## 🧪 Tests
+
 ```bash
-# Test individual components
-bun run test-query-understanding.ts
-bun run test-hybrid-search.ts
-bun run test-reranker.ts
-bun run test-enhanced-search.ts
+# Test each component individually
+bun run test-query-understanding.ts  # Slot extraction
+bun run test-hybrid-search.ts        # Hybrid retrieval
+bun run test-reranker.ts             # Reranking strategies
+bun run test-conversation.ts         # Clarification flow
 ```
 
-## 📚 Documentation
+## 🎯 Key Features
 
-- **[MERMAID_FLOW.md](./MERMAID_FLOW.md)** - Complete visual flow diagrams
-- **[project-flow.md](./project-flow.md)** - Detailed text-based architecture documentation
+### Multi-language Support
+- Query understanding in **English, Russian, Uzbek**
+- Multilingual product metadata with language tags: `[en] Name | [ru] Название | [uz] Nomi`
 
-## 🔑 Key Features
+### Intelligent Query Understanding
+- **Intent detection:** search, buy, compare, recommend
+- **Context extraction:** occasion, recipient, budget, urgency
+- **Smart clarification:** Auto-generates 1-2 contextual questions when needed
 
-- **Multi-language Support:** English, Russian, Uzbek query understanding
-- **Hybrid Search:** Combines vector similarity (OpenAI embeddings) with keyword matching (BM25)
-- **Intelligent Query Understanding:** Extracts intent, occasion, recipient, budget, and preferences
-- **Business Logic Boosting:** Popularity, rating, discounts, freshness, category/tag matching
-- **Advanced Reranking:** LLM-based (GPT-4o-mini) or heuristic reranking with diversification
-- **High Performance:** Sub-second query latency for 5,735 products
+### Hybrid Search
+- **70% Vector:** Semantic similarity via OpenAI embeddings
+- **30% Keyword:** BM25 term frequency matching
+- **Metadata filters:** Price range, active status, preparation time, discounts
 
-## 🛠️ Technology Stack
+### Business Logic Boosts
+- Popularity (+30%), Rating (+20%), Discounts (+10%)
+- Freshness (+5%), Category match (+15%), Tag match (+15%)
 
-- **Runtime:** Bun v1.3.4
+### Advanced Reranking
+- **LLM reranking:** GPT-4o-mini evaluates intent match (slower, higher quality)
+- **Heuristic reranking:** Rule-based scoring (faster, good quality)
+- **Diversification:** Max 2 per category, max 3 per price band
+
+## ⚡ Performance
+
+| Stage | Latency |
+|-------|---------|
+| Query Understanding | 60ms |
+| Hybrid Search | 100ms |
+| Business Boosts | 20ms |
+| Heuristic Reranking | 15ms |
+| **Total (Fast)** | **~210ms** |
+| LLM Reranking (optional) | +500ms |
+| **Total (High Quality)** | **~700ms** |
+
+## 🛠 Tech Stack
+
+- **Runtime:** Bun
 - **Language:** TypeScript
-- **Vector DB:** ChromaDB with HNSW index
-- **Embeddings:** OpenAI text-embedding-3-small
-- **LLM:** GPT-4.1-mini (query understanding), GPT-4o-mini (reranking)
+- **Vector DB:** ChromaDB (HNSW index)
+- **Embeddings:** OpenAI text-embedding-3-small (1536 dims)
+- **LLM:** GPT-4o-mini (understanding + reranking)
 - **Source DB:** MongoDB
+- **Dataset:** 5,735 active products (~500MB indexed)
 
-This project was created using `bun init` in bun v1.3.4. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+## 📖 Documentation
+
+- **[MERMAID_FLOW.md](./MERMAID_FLOW.md)** - Complete visual architecture with flowcharts
+- **Module docs** - Inline JSDoc comments in each `.ts` file
+
+## 🔄 Data Flow
+
+```
+MongoDB → prepare.ts → product_dataset.json → index-products.ts → ChromaDB
+                                                    ↓
+User Query → complete-search.ts → [Understanding → Search → Boost → Rerank] → Results
+```

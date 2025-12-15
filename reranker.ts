@@ -63,8 +63,8 @@ Return ONLY a JSON object in this EXACT format:
 Only include products with score >= 50. Sort by score descending (highest first).`;
 
 	try {
-		const completion = await openai.chat.completions.create({
-			model: 'gpt-4o-mini',
+		const completion: any = await openai.chat.completions.create({
+			model: 'gpt-4.1-nano-2025-04-14',
 			messages: [{ role: 'user', content: prompt }],
 			temperature: 0.1,
 			response_format: { type: 'json_object' },
@@ -88,13 +88,13 @@ Only include products with score >= 50. Sort by score descending (highest first)
 		console.log(`   LLM returned ${rankings.length} ranked products`);
 
 		// Apply LLM scores (blend with original score)
-		const scoredResults = rankings
+		const scoredResults: any[] = rankings
 			.filter((r: any) => r.index < results.length)
 			.map((r: any) => {
 				const original = results[r.index];
 				const llmScore = r.score / 100; // Normalize to 0-1
 				// Blend: 60% LLM, 40% original hybrid score
-				const blendedScore = llmScore * 0.6 + original.score * 0.4;
+				const blendedScore = llmScore * 0.6 + (original?.score ?? 0) * 0.4;
 				return {
 					...original,
 					score: blendedScore,
