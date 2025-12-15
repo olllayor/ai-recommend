@@ -12,7 +12,7 @@ flowchart TB
     
     subgraph Phase1["🧠 Query Understanding"]
         direction TB
-        P1A[LLM Slot Extraction<br/>GPT-4o-mini + JSON Schema]
+        P1A[LLM Slot Extraction<br/>GPT-4.1-mini + JSON Schema]
         P1B[Extract Structured Slots:<br/>• intent, occasion, recipient<br/>• categories, colors, style<br/>• budget min/max<br/>• urgent flag, delivery time]
         P1C[Generate Semantic Query<br/>Cleaned search text]
         P1D{Need<br/>Clarification?}
@@ -65,7 +65,7 @@ flowchart TB
     subgraph Phase4["🎯 Reranking + Diversification"]
         direction TB
         P4A{Use LLM<br/>Rerank?}
-        P4B[LLM Reranking<br/>GPT-4o-mini evaluates<br/>intent match]
+        P4B[LLM Reranking<br/>GPT-4.1-mini evaluates<br/>intent match]
         P4C[Heuristic Reranking<br/>Fast rule-based<br/>scoring]
         P4D[Diversify Results<br/>Max 2 per category<br/>Max 3 per price band]
         P4E[Final Top-K Selection<br/>Default: 5 products]
@@ -282,11 +282,11 @@ flowchart TD
     Choice -->|Yes| LLMRerank[LLM Reranking]
     Choice -->|No| HeuristicRerank[Heuristic Reranking]
     
-    subgraph LLMRerank[" LLM Reranking (GPT-4o-mini) "]
+    subgraph LLMRerank[" LLM Reranking (GPT-4.1-mini) "]
         direction TB
         L1[Select Top 20 Products]
         L2[Build Context:<br/>- User query<br/>- User slots<br/>- Product details]
-        L3[Prompt GPT-4o-mini:<br/>Evaluate relevance<br/>for user intent]
+        L3[Prompt GPT-4.1-mini:<br/>Evaluate relevance<br/>for user intent]
         L4[Receive Rankings:<br/>index, score, reason]
         L5[Blend Scores:<br/>60% LLM + 40% Hybrid]
         L6[Add Unranked Products<br/>with penalty]
@@ -351,7 +351,7 @@ flowchart TD
 ```mermaid
 graph TB
     subgraph External[" External Services "]
-        OpenAI[OpenAI API<br/>- text-embedding-3-small<br/>- GPT-4.1-mini<br/>- GPT-4o-mini]
+        OpenAI[OpenAI API<br/>- text-embedding-3-small<br/>- GPT-4.1-mini<br/>- GPT-4.1-mini]
         MongoDB[(MongoDB<br/>- Products<br/>- Categories<br/>- Hashtags)]
     end
     
@@ -447,7 +447,7 @@ gantt
 - **Reranking (Heuristic):** 15ms
 - **Response Formatting:** 15ms
 - **Total (without LLM rerank):** ~210ms
-- **Total (with LLM rerank):** ~700ms (adds 500ms for GPT-4o-mini call)
+- **Total (with LLM rerank):** ~700ms (adds 500ms for GPT-4.1-mini call)
 
 ## 9. Data Flow Summary
 
@@ -483,7 +483,7 @@ sequenceDiagram
     System->>System: Apply Business Boosts (popularity, rating, etc.)
     
     alt Use LLM Reranking
-        System->>OpenAI: Evaluate Top 20 Products (GPT-4o-mini)
+        System->>OpenAI: Evaluate Top 20 Products (GPT-4.1-mini)
         OpenAI-->>System: Rankings with Reasons
         System->>System: Blend Scores (60% LLM + 40% Hybrid)
     else Use Heuristic Reranking
@@ -587,7 +587,7 @@ graph LR
 - Category and tag matching
 
 ### 5. **Advanced Reranking**
-- **LLM Reranking:** GPT-4o-mini evaluates relevance
+- **LLM Reranking:** GPT-4.1-mini evaluates relevance
 - **Heuristic Reranking:** Fast rule-based scoring
 - **Diversification:** Prevents result monotony
 
@@ -609,7 +609,7 @@ graph LR
 - **Language:** TypeScript
 - **Vector DB:** ChromaDB with HNSW index
 - **Embeddings:** OpenAI text-embedding-3-small (1536 dimensions)
-- **LLM:** GPT-4.1-mini (understanding), GPT-4o-mini (reranking)
+- **LLM:** GPT-4.1-mini (understanding), GPT-4.1-mini (reranking)
 - **Source DB:** MongoDB
 - **Search Algorithm:** Hybrid (Vector + BM25)
 - **Dataset Size:** 5,735 products

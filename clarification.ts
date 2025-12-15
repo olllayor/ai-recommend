@@ -90,8 +90,8 @@ Return JSON format:
 }`;
 
 	try {
-		const completion = await openai.chat.completions.create({
-			model: 'gpt-4o-mini',
+		const completion: any = await openai.chat.completions.create({
+			model: 'gpt-4.1-nano-2025-04-14',
 			messages: [{ role: 'user', content: prompt }],
 			temperature: 0.3,
 			response_format: { type: 'json_object' },

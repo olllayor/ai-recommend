@@ -44,7 +44,7 @@ A complete AI-powered e-commerce search system with intelligent query understand
 ### ✅ 5. Advanced Reranking + Diversification
 **File:** `reranker.ts`
 
-- **LLM reranking:** GPT-4o-mini evaluates relevance with reasoning
+- **LLM reranking:** GPT-4.1-mini evaluates relevance with reasoning
 - **Heuristic reranking:** Fast rule-based scoring
 - **Score blending:** 60% LLM + 40% hybrid
 - **Diversification:** Max 2 per category, max 3 per price band

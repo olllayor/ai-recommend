@@ -83,7 +83,7 @@ bun run test-conversation.ts         # Clarification flow
 - Freshness (+5%), Category match (+15%), Tag match (+15%)
 
 ### Advanced Reranking
-- **LLM reranking:** GPT-4o-mini evaluates intent match (slower, higher quality)
+- **LLM reranking:** GPT-4.1-mini evaluates intent match (slower, higher quality)
 - **Heuristic reranking:** Rule-based scoring (faster, good quality)
 - **Diversification:** Max 2 per category, max 3 per price band
 
@@ -105,7 +105,7 @@ bun run test-conversation.ts         # Clarification flow
 - **Language:** TypeScript
 - **Vector DB:** ChromaDB (HNSW index)
 - **Embeddings:** OpenAI text-embedding-3-small (1536 dims)
-- **LLM:** GPT-4o-mini (understanding + reranking)
+- **LLM:** GPT-4.1-mini (understanding + reranking)
 - **Source DB:** MongoDB
 - **Dataset:** 5,735 active products (~500MB indexed)
 
